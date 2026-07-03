@@ -1,0 +1,7 @@
+/* Clean index.css - All application design tokens and styles are managed in App.css */
+#root {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
