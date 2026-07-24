@@ -7,6 +7,8 @@ import { useToast } from "./useToast";
 export const SocketProvider = ({ children }) => {
   const [prices, setPrices] = useState({});
   const [connected, setConnected] = useState(false);
+  const [marketOpen, setMarketOpen] = useState(true);  // optimistic default
+  const [marketMessage, setMarketMessage] = useState("");
   const { user, updateBalance } = useAuth();
   const { showToast } = useToast();
 
@@ -32,6 +34,11 @@ export const SocketProvider = ({ children }) => {
 
     socket.on("priceUpdate", (data) => {
       setPrices((prev) => ({ ...prev, [data.ticker]: data }));
+    });
+
+    socket.on("marketStatus", (data) => {
+      setMarketOpen(data.open);
+      setMarketMessage(data.message);
     });
 
     socket.on("orderFilled", (data) => {
@@ -63,6 +70,7 @@ export const SocketProvider = ({ children }) => {
       socket.off("disconnect");
       socket.off("connect_error");
       socket.off("priceUpdate");
+      socket.off("marketStatus");
       socket.off("orderFilled");
       socket.off("alertTriggered");
       socket.disconnect();
@@ -70,7 +78,7 @@ export const SocketProvider = ({ children }) => {
   }, [user, connected, showToast, updateBalance]);
 
   return (
-    <SocketContext.Provider value={{ prices, connected }}>
+    <SocketContext.Provider value={{ prices, connected, marketOpen, marketMessage }}>
       {children}
     </SocketContext.Provider>
   );

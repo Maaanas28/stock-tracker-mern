@@ -5,10 +5,15 @@ import User from "../models/User.js";
 import Portfolio from "../models/Portfolio.js";
 import PortfolioHistory from "../models/PortfolioHistory.js";
 import { getQuote } from "../services/yfinanceService.js";
+import { isMarketOpen } from "../utils/marketHours.js";
 
-// Runs every hour
+// Runs every hour — but only during NSE/BSE market hours (09:15–15:30 IST Mon–Fri)
 export const startPriceUpdateJob = () => {
   cron.schedule("0 * * * *", async () => {
+    if (!isMarketOpen()) {
+      console.log("[PriceUpdateJob] Market closed — skipping price update.");
+      return;
+    }
     console.log("Running scheduled price update...");
     const stocks = await Stock.find();
 

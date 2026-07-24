@@ -26,6 +26,8 @@ const StockDetails = () => {
   const [alertDir, setAlertDir] = useState("above");
   const [alerts, setAlerts] = useState([]);
   const [alertLoading, setAlertLoading] = useState(false);
+  const [productType, setProductType] = useState("DELIVERY");
+  const [intradayMode, setIntradayMode] = useState("LONG");
   const [orderType, setOrderType] = useState("MARKET");
   const [limitPrice, setLimitPrice] = useState("");
   const { showToast }   = useToast();
@@ -154,44 +156,72 @@ const StockDetails = () => {
     const quantity = Number(qty);
     if (!quantity || quantity <= 0) { setTradeFeedback({ msg: "Enter a valid quantity", type: "error" }); return; }
 
-    if (orderType === "LIMIT") {
-      const lp = Number(limitPrice);
-      if (!lp || lp <= 0) {
-        setTradeFeedback({ msg: "Enter a valid limit price", type: "error" });
+    if (productType === "DELIVERY") {
+      if (orderType === "LIMIT") {
+        const lp = Number(limitPrice);
+        if (!lp || lp <= 0) {
+          setTradeFeedback({ msg: "Enter a valid limit price", type: "error" });
+          return;
+        }
+        try {
+          const { data: res } = await api.post("/orders/limit", {
+            ticker: ticker.toUpperCase(),
+            quantity,
+            limitPrice: lp,
+            type: type.toUpperCase(),
+          });
+          updateBalance(res.balance);
+          setTradeFeedback({ msg: `✓ Limit ${type.toUpperCase()} placed — Balance: ₹${res.balance.toFixed(2)}`, type: "success" });
+          setQty("");
+          showToast(`Limit order placed: ${quantity} shares at ₹${lp.toFixed(2)}`, "success");
+          setTimeout(() => setTradeFeedback(null), 3000);
+          window.dispatchEvent(new Event("portfolioUpdate"));
+        } catch (err) {
+          const msg = err.response?.data?.message || "Order placement failed";
+          setTradeFeedback({ msg, type: "error" });
+          showToast(msg, "error");
+        }
         return;
       }
+
       try {
-        const { data: res } = await api.post("/orders/limit", {
-          ticker: ticker.toUpperCase(),
-          quantity,
-          limitPrice: lp,
-          type: type.toUpperCase(),
-        });
+        const { data: res } = await api.post(`/transactions/${type}`, { ticker: ticker.toUpperCase(), quantity });
         updateBalance(res.balance);
-        setTradeFeedback({ msg: `✓ Limit ${type.toUpperCase()} placed — Balance: ₹${res.balance.toFixed(2)}`, type: "success" });
+        setTradeFeedback({ msg: `${type === "buy" ? "✓ Bought" : "✓ Sold"} ${quantity} ${ticker.toUpperCase()} — Balance: ₹${res.balance.toFixed(2)}`, type: "success" });
         setQty("");
-        showToast(`Limit order placed: ${quantity} shares at ₹${lp.toFixed(2)}`, "success");
+        showToast(`${type === "buy" ? "Bought" : "Sold"} ${quantity} ${ticker.toUpperCase()}`, "success");
         setTimeout(() => setTradeFeedback(null), 3000);
-        window.dispatchEvent(new Event("portfolioUpdate"));
       } catch (err) {
-        const msg = err.response?.data?.message || "Order placement failed";
+        const msg = err.response?.data?.message || "Transaction failed";
         setTradeFeedback({ msg, type: "error" });
         showToast(msg, "error");
       }
-      return;
-    }
-
-    try {
-      const { data: res } = await api.post(`/transactions/${type}`, { ticker: ticker.toUpperCase(), quantity });
-      updateBalance(res.balance);
-      setTradeFeedback({ msg: `${type === "buy" ? "✓ Bought" : "✓ Sold"} ${quantity} ${ticker.toUpperCase()} — Balance: ₹${res.balance.toFixed(2)}`, type: "success" });
-      setQty("");
-      showToast(`${type === "buy" ? "Bought" : "Sold"} ${quantity} ${ticker.toUpperCase()}`, "success");
-      setTimeout(() => setTradeFeedback(null), 3000);
-    } catch (err) {
-      const msg = err.response?.data?.message || "Transaction failed";
-      setTradeFeedback({ msg, type: "error" });
-      showToast(msg, "error");
+    } else {
+      // INTRADAY
+      const isBuy = type === "buy";
+      try {
+        const { data: res } = await api.post("/intraday/trade", {
+          ticker: ticker.toUpperCase(),
+          quantity,
+          type: intradayMode,
+          action: isBuy ? "BUY" : "SELL",
+        });
+        updateBalance(res.balance);
+        let successMsg = "";
+        if (intradayMode === "LONG") {
+          successMsg = isBuy ? `✓ Entered Long position` : `✓ Squared off Long position`;
+        } else {
+          successMsg = !isBuy ? `✓ Short sold shares` : `✓ Covered Short position`;
+        }
+        setTradeFeedback({ msg: `${successMsg} — Balance: ₹${res.balance.toFixed(2)}`, type: "success" });
+        setQty("");
+        showToast(successMsg, "success");
+        setTimeout(() => setTradeFeedback(null), 3000);
+      } catch (err) {
+        const msg = err.response?.data?.message || "Intraday trade failed";
+        setTradeFeedback({ msg, type: "error" });
+        showToast(msg, "error");
+      }
     }
   };
 
@@ -218,7 +248,9 @@ const StockDetails = () => {
   const isUp = chartData.length > 1 ? chartData[chartData.length-1].close >= chartData[0].close : true;
   const chartColor = isUp ? "var(--accent-green)" : "var(--accent-red)";
   const activePrice = orderType === "MARKET" ? displayPrice : Number(limitPrice || 0);
-  const estimatedTotal = qty > 0 ? (activePrice * Number(qty)).toFixed(2) : null;
+  const rawTotal = qty > 0 ? activePrice * Number(qty) : 0;
+  const estimatedTotal = rawTotal > 0 ? rawTotal.toFixed(2) : null;
+  const requiredMargin = productType === "INTRADAY" ? (rawTotal / 5).toFixed(2) : estimatedTotal;
 
   return (
     <div className="stock-page">
@@ -385,16 +417,47 @@ const StockDetails = () => {
               ₹{displayPrice.toFixed(2)}
             </div>
 
-            <div className="chart-type-tabs" style={{ display: "flex", gap: "0.25rem", marginBottom: "1rem" }}>
-              <button className={`tf-btn ${orderType === "MARKET" ? "active" : ""}`} onClick={() => setOrderType("MARKET")} style={{ flex: 1, textAlign: "center" }}>
-                Market
-              </button>
-              <button className={`tf-btn ${orderType === "LIMIT" ? "active" : ""}`} onClick={() => setOrderType("LIMIT")} style={{ flex: 1, textAlign: "center" }}>
-                Limit
-              </button>
+            {/* Product Toggle */}
+            <div style={{ marginBottom: "1rem" }}>
+              <label style={{ fontSize: "0.72rem", color: "var(--text-dim)", display: "block", marginBottom: "0.3rem" }}>Product</label>
+              <div className="chart-type-tabs" style={{ display: "flex", gap: "0.25rem" }}>
+                <button className={`tf-btn ${productType === "DELIVERY" ? "active" : ""}`} onClick={() => setProductType("DELIVERY")} style={{ flex: 1, textAlign: "center", fontSize: "0.75rem" }}>
+                  Delivery
+                </button>
+                <button className={`tf-btn ${productType === "INTRADAY" ? "active" : ""}`} onClick={() => setProductType("INTRADAY")} style={{ flex: 1, textAlign: "center", fontSize: "0.75rem" }}>
+                  Intraday (5x)
+                </button>
+              </div>
             </div>
 
-            {orderType === "LIMIT" && (
+            {/* Intraday Mode */}
+            {productType === "INTRADAY" && (
+              <div style={{ marginBottom: "1rem" }}>
+                <label style={{ fontSize: "0.72rem", color: "var(--text-dim)", display: "block", marginBottom: "0.3rem" }}>Mode</label>
+                <div className="chart-type-tabs" style={{ display: "flex", gap: "0.25rem" }}>
+                  <button className={`tf-btn ${intradayMode === "LONG" ? "active" : ""}`} onClick={() => setIntradayMode("LONG")} style={{ flex: 1, textAlign: "center", fontSize: "0.75rem", borderColor: intradayMode === "LONG" ? "var(--accent-green)" : "" }}>
+                    LONG
+                  </button>
+                  <button className={`tf-btn ${intradayMode === "SHORT" ? "active" : ""}`} onClick={() => setIntradayMode("SHORT")} style={{ flex: 1, textAlign: "center", fontSize: "0.75rem", borderColor: intradayMode === "SHORT" ? "var(--accent-red)" : "" }}>
+                    SHORT
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Order Type Toggle - Delivery only */}
+            {productType === "DELIVERY" && (
+              <div className="chart-type-tabs" style={{ display: "flex", gap: "0.25rem", marginBottom: "1rem" }}>
+                <button className={`tf-btn ${orderType === "MARKET" ? "active" : ""}`} onClick={() => setOrderType("MARKET")} style={{ flex: 1, textAlign: "center" }}>
+                  Market
+                </button>
+                <button className={`tf-btn ${orderType === "LIMIT" ? "active" : ""}`} onClick={() => setOrderType("LIMIT")} style={{ flex: 1, textAlign: "center" }}>
+                  Limit
+                </button>
+              </div>
+            )}
+
+            {productType === "DELIVERY" && orderType === "LIMIT" && (
               <div style={{ marginBottom: "1rem" }}>
                 <label style={{ fontSize: "0.75rem", color: "var(--text-dim)", display: "block", marginBottom: "0.35rem" }}>Limit Price (₹)</label>
                 <input
@@ -421,15 +484,35 @@ const StockDetails = () => {
               />
             </div>
 
-            <div className="trade-total">
-              <span className="trade-total-label">Estimated Total</span>
-              <span className="trade-total-val">{estimatedTotal ? `₹${estimatedTotal}` : "—"}</span>
+            <div className="trade-total" style={{ display: "flex", flexDirection: "column", gap: "0.25rem", marginBottom: "1rem" }}>
+              <div style={{ display: "flex", justifyContent: "space-between" }}>
+                <span className="trade-total-label">Estimated Total:</span>
+                <span className="trade-total-val">{estimatedTotal ? `₹${estimatedTotal}` : "—"}</span>
+              </div>
+              {productType === "INTRADAY" && (
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <span className="trade-total-label" style={{ color: "var(--accent-purple)" }}>Margin Required (5x):</span>
+                  <span className="trade-total-val" style={{ color: "var(--accent-purple)" }}>₹{requiredMargin}</span>
+                </div>
+              )}
             </div>
 
-            <div className="trade-btns">
-              <button className="trade-btn-buy" onClick={() => handleTrade("buy")}>BUY</button>
-              <button className="trade-btn-sell" onClick={() => handleTrade("sell")}>SELL</button>
-            </div>
+            {productType === "DELIVERY" ? (
+              <div className="trade-btns">
+                <button className="trade-btn-buy" onClick={() => handleTrade("buy")}>BUY</button>
+                <button className="trade-btn-sell" onClick={() => handleTrade("sell")}>SELL</button>
+              </div>
+            ) : intradayMode === "LONG" ? (
+              <div className="trade-btns" style={{ display: "flex", gap: "0.5rem" }}>
+                <button className="trade-btn-buy" style={{ flex: 2 }} onClick={() => handleTrade("buy")}>Buy (Long)</button>
+                <button className="trade-btn-sell" style={{ flex: 1, backgroundColor: "var(--border-bright)" }} onClick={() => handleTrade("sell")}>Sq. Off</button>
+              </div>
+            ) : (
+              <div className="trade-btns" style={{ display: "flex", gap: "0.5rem" }}>
+                <button className="trade-btn-sell" style={{ flex: 2 }} onClick={() => handleTrade("sell")}>Sell (Short)</button>
+                <button className="trade-btn-buy" style={{ flex: 1, backgroundColor: "var(--border-bright)" }} onClick={() => handleTrade("buy")}>Cover</button>
+              </div>
+            )}
 
             {tradeFeedback && (
               <p className={`trade-feedback ${tradeFeedback.type}`}>{tradeFeedback.msg}</p>

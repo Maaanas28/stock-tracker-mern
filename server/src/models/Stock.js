@@ -7,6 +7,7 @@ const stockSchema = new mongoose.Schema(
     price: { type: Number, required: true },
     high_52: { type: Number, default: 0 },
     low_52: { type: Number, default: 0 },
+    is_etf: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

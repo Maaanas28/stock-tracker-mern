@@ -6,6 +6,7 @@ import { useAuth } from "./context/useAuth";
 import { ToastProvider } from "./context/ToastContext";
 import { SocketProvider } from "./context/SocketContext";
 import { ThemeProvider } from "./context/ThemeContext";
+import { useSocket } from "./context/useSocket";
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AppLayout from "./components/AppLayout";
@@ -28,6 +29,10 @@ const Watchlist      = lazy(() => import("./pages/Watchlist"));
 const Orders         = lazy(() => import("./pages/Orders"));
 const Leaderboard    = lazy(() => import("./pages/Leaderboard"));
 const Profile        = lazy(() => import("./pages/Profile"));
+const IntradayTrading = lazy(() => import("./pages/IntradayTrading"));
+const MutualFunds    = lazy(() => import("./pages/MutualFunds"));
+const IPOs           = lazy(() => import("./pages/IPOs"));
+const LearningHub    = lazy(() => import("./pages/LearningHub"));
 
 const HIDE_NAV = ["/", "/auth", "/login", "/signup", "/forgot-password"];
 
@@ -56,12 +61,35 @@ function AnimatedRoutes() {
           <Route path="/orders"      element={<PageTransition><Orders /></PageTransition>} />
           <Route path="/leaderboard" element={<PageTransition><Leaderboard /></PageTransition>} />
           <Route path="/profile"     element={<PageTransition><Profile /></PageTransition>} />
+          <Route path="/intraday-trading" element={<PageTransition><IntradayTrading /></PageTransition>} />
+          <Route path="/mutual-funds"  element={<PageTransition><MutualFunds /></PageTransition>} />
+          <Route path="/ipos"          element={<PageTransition><IPOs /></PageTransition>} />
+          <Route path="/learning-hub"  element={<PageTransition><LearningHub /></PageTransition>} />
           <Route path="/admin"       element={<ProtectedRoute adminOnly><PageTransition><AdminDashboard /></PageTransition></ProtectedRoute>} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AnimatePresence>
+  );
+}
+
+/* ── Market Closed Banner ──────────────────────────────────────────────── */
+function MarketClosedBanner() {
+  const { marketOpen, marketMessage } = useSocket();
+  if (marketOpen) return null;
+  return (
+    <div style={{
+      position: "sticky", top: 56, zIndex: 99,
+      background: "linear-gradient(90deg, rgba(255,179,0,0.12), rgba(255,83,112,0.08))",
+      borderBottom: "1px solid rgba(255,179,0,0.25)",
+      padding: "0.35rem 1.5rem",
+      display: "flex", alignItems: "center", gap: "0.6rem",
+      fontSize: "0.75rem", color: "#FFB300", fontWeight: 500,
+    }}>
+      <span style={{ fontSize: "0.9rem" }}>🔒</span>
+      <span><strong>Market Closed</strong> — {marketMessage} Trading and price updates are paused until market opens.</span>
+    </div>
   );
 }
 
@@ -96,6 +124,7 @@ function AppShell() {
   return (
     <>
       <Suspense fallback={<div className="spinner-wrap"><div className="spinner" /></div>}>
+        {user && <MarketClosedBanner />}
         <AnimatedRoutes />
       </Suspense>
 

@@ -4,6 +4,12 @@ import Broker from "../src/models/Broker.js";
 import Stock from "../src/models/Stock.js";
 import Financial from "../src/models/Financial.js";
 import MarketAnalysis from "../src/models/MarketAnalysis.js";
+import MutualFund from "../src/models/MutualFund.js";
+import IPO from "../src/models/IPO.js";
+import IntradayPosition from "../src/models/IntradayPosition.js";
+import MutualFundHolding from "../src/models/MutualFundHolding.js";
+import SIP from "../src/models/SIP.js";
+import IPOBid from "../src/models/IPOBid.js";
 import { getQuote } from "../src/services/yfinanceService.js";
 
 dotenv.config();
@@ -71,9 +77,129 @@ const nifty50 = [
   { ticker: "HEROMOTOCO.NS", name: "Hero MotoCorp Ltd.", fallbackPrice: 5500 }
 ];
 
+const etfs = [
+  { ticker: "NIFTYBEES.NS", name: "Nippon India ETF Nifty BeES", fallbackPrice: 265, is_etf: true },
+  { ticker: "JUNIORBEES.NS", name: "Nippon India ETF Junior BeES", fallbackPrice: 620, is_etf: true },
+  { ticker: "GOLDBEES.NS", name: "Nippon India ETF Gold BeES", fallbackPrice: 62, is_etf: true },
+  { ticker: "BANKBEES.NS", name: "Nippon India ETF Bank BeES", fallbackPrice: 510, is_etf: true },
+  { ticker: "MON100.NS", name: "Motilal Oswal Nasdaq 100 ETF", fallbackPrice: 165, is_etf: true }
+];
+
+const mutualFunds = [
+  {
+    name: "Parag Parikh Flexi Cap Fund Direct Growth",
+    category: "Equity",
+    risk_level: "Very High",
+    nav: 85.50,
+    returns_1y: 28.4,
+    returns_3y: 22.1,
+    returns_5y: 19.8,
+    min_sip_amount: 1000,
+    min_lumpsum_amount: 1000,
+    expense_ratio: 0.65,
+    fund_house: "Parag Parikh Mutual Fund"
+  },
+  {
+    name: "Nippon India Small Cap Fund Direct Growth",
+    category: "Equity",
+    risk_level: "Very High",
+    nav: 154.20,
+    returns_1y: 42.1,
+    returns_3y: 35.6,
+    returns_5y: 28.3,
+    min_sip_amount: 500,
+    min_lumpsum_amount: 5000,
+    expense_ratio: 0.70,
+    fund_house: "Nippon India Mutual Fund"
+  },
+  {
+    name: "HDFC Mid-Cap Opportunities Direct Growth",
+    category: "Equity",
+    risk_level: "Very High",
+    nav: 172.80,
+    returns_1y: 34.5,
+    returns_3y: 26.8,
+    returns_5y: 21.4,
+    min_sip_amount: 500,
+    min_lumpsum_amount: 5000,
+    expense_ratio: 0.75,
+    fund_house: "HDFC Mutual Fund"
+  },
+  {
+    name: "SBI Bluechip Fund Direct Growth",
+    category: "Equity",
+    risk_level: "High",
+    nav: 92.40,
+    returns_1y: 18.2,
+    returns_3y: 15.4,
+    returns_5y: 14.8,
+    min_sip_amount: 500,
+    min_lumpsum_amount: 5000,
+    expense_ratio: 0.85,
+    fund_house: "SBI Mutual Fund"
+  },
+  {
+    name: "ICICI Prudential Equity & Debt Fund Direct Growth",
+    category: "Hybrid",
+    risk_level: "High",
+    nav: 320.10,
+    returns_1y: 22.8,
+    returns_3y: 19.5,
+    returns_5y: 17.2,
+    min_sip_amount: 500,
+    min_lumpsum_amount: 5000,
+    expense_ratio: 0.90,
+    fund_house: "ICICI Prudential Mutual Fund"
+  }
+];
+
+const ipos = [
+  {
+    company_name: "Swiggy Limited",
+    ticker: "SWIGGY",
+    price_range: "₹371 - ₹390",
+    min_bid_price: 371,
+    max_bid_price: 390,
+    lot_size: 38,
+    open_date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), // opened 2 days ago
+    close_date: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000), // closes in 3 days
+    listing_date: new Date(Date.now() + 8 * 24 * 60 * 60 * 1000),
+    status: "OPEN",
+    issue_size: "11,327 Cr",
+    description: "Swiggy Limited is a consumer technology company that provides users with an easy-to-use platform that includes food delivery, quick commerce, and out-of-home consumption services."
+  },
+  {
+    company_name: "NTPC Green Energy Limited",
+    ticker: "NTPCGREEN",
+    price_range: "₹102 - ₹108",
+    min_bid_price: 102,
+    max_bid_price: 108,
+    lot_size: 138,
+    open_date: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000), // opens in 5 days
+    close_date: new Date(Date.now() + 8 * 24 * 60 * 60 * 1000),
+    listing_date: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000),
+    status: "UPCOMING",
+    issue_size: "10,000 Cr",
+    description: "NTPC Green Energy Limited is a wholly owned subsidiary of NTPC Limited. It focuses on solar, wind, and green hydrogen power projects to drive India's renewable energy transition."
+  },
+  {
+    company_name: "Hyundai Motor India Limited",
+    ticker: "HYUNDAI",
+    price_range: "₹1865 - ₹1960",
+    min_bid_price: 1865,
+    max_bid_price: 1960,
+    lot_size: 7,
+    open_date: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000), // closed
+    close_date: new Date(Date.now() - 12 * 24 * 60 * 60 * 1000),
+    listing_date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000), // already listed
+    status: "CLOSED",
+    issue_size: "27,870 Cr",
+    description: "Hyundai Motor India is the second-largest carmaker in India. It is a subsidiary of Hyundai Motor Company of South Korea, operating a state-of-the-art plant near Chennai."
+  }
+];
+
 const generateFinancials = (ticker, basePrice) => {
   const records = [];
-  // Scaling factors based on price to make the numbers look somewhat realistic
   const scale = basePrice * 100000;
 
   // Yearly data
@@ -107,6 +233,19 @@ const generateFinancials = (ticker, basePrice) => {
   return records;
 };
 
+const generateNavHistory = (nav) => {
+  const history = [];
+  let currentNav = nav;
+  for (let i = 30; i >= 0; i--) {
+    const date = new Date();
+    date.setDate(date.getDate() - i);
+    const drift = (Math.random() - 0.48) * 0.015; // slightly upward bias
+    currentNav = Math.round(currentNav * (1 - drift) * 100) / 100;
+    history.push({ date, nav: currentNav });
+  }
+  return history.reverse();
+};
+
 const run = async () => {
   console.log("Connecting to MongoDB...");
   await mongoose.connect(process.env.MONGODB_URI);
@@ -116,13 +255,25 @@ const run = async () => {
   await Stock.deleteMany({});
   await Financial.deleteMany({});
   await MarketAnalysis.deleteMany({});
+  await MutualFund.deleteMany({});
+  await IPO.deleteMany({});
+  await IntradayPosition.deleteMany({});
+  await MutualFundHolding.deleteMany({});
+  await SIP.deleteMany({});
+  await IPOBid.deleteMany({});
 
   console.log("Seeding brokers...");
   await Broker.insertMany(brokers);
 
-  console.log("Seeding Nifty 50 stocks (fetching live quotes where possible)...");
-  for (let i = 0; i < nifty50.length; i++) {
-    const s = nifty50[i];
+  // Combine nifty50 and ETFs to seed as Stocks
+  const allTradables = [
+    ...nifty50.map(s => ({ ...s, is_etf: false })),
+    ...etfs.map(e => ({ ...e, is_etf: true }))
+  ];
+
+  console.log(`Seeding ${allTradables.length} stocks & ETFs...`);
+  for (let i = 0; i < allTradables.length; i++) {
+    const s = allTradables[i];
     let price = s.fallbackPrice;
     let high_52 = s.fallbackPrice * 1.25;
     let low_52 = s.fallbackPrice * 0.75;
@@ -132,7 +283,7 @@ const run = async () => {
     let volume = Math.round(Math.random() * 1000000 + 100000);
 
     try {
-      console.log(`[${i+1}/${nifty50.length}] Fetching live quote for ${s.ticker}...`);
+      console.log(`[${i+1}/${allTradables.length}] Fetching live quote for ${s.ticker}...`);
       const quote = await getQuote(s.ticker);
       if (quote.price) {
         price = quote.price;
@@ -144,7 +295,7 @@ const run = async () => {
         volume = quote.volume ?? volume;
       }
     } catch (err) {
-      console.log(`  Failed to fetch ${s.ticker}, using fallback metrics. Error: ${err.message}`);
+      console.log(`  Failed to fetch ${s.ticker}, using fallback metrics.`);
     }
 
     // Insert Stock
@@ -154,6 +305,7 @@ const run = async () => {
       price,
       high_52,
       low_52,
+      is_etf: s.is_etf || false,
     });
 
     // Insert Market Analysis
@@ -173,7 +325,19 @@ const run = async () => {
     await sleep(250);
   }
 
-  console.log("Seed complete successfully.");
+  console.log("Seeding Mutual Funds...");
+  for (const mf of mutualFunds) {
+    const nav_history = generateNavHistory(mf.nav);
+    await MutualFund.create({
+      ...mf,
+      nav_history,
+    });
+  }
+
+  console.log("Seeding IPOs...");
+  await IPO.insertMany(ipos);
+
+  console.log("Seed completed successfully.");
   await mongoose.disconnect();
 };
 

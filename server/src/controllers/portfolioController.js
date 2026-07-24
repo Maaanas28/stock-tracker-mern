@@ -2,6 +2,7 @@ import Portfolio from "../models/Portfolio.js";
 import Stock from "../models/Stock.js";
 import User from "../models/User.js";
 import PortfolioHistory from "../models/PortfolioHistory.js";
+import Transaction from "../models/Transaction.js";
 
 export const getPortfolio = async (req, res) => {
   try {
@@ -91,6 +92,28 @@ export const getHistory = async (req, res) => {
   try {
     const history = await PortfolioHistory.find({ user_id: req.user.id }).sort({ timestamp: 1 });
     res.json(history);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+export const claimQuizReward = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id);
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    user.balance = Math.round((user.balance + 1000) * 100) / 100;
+    await user.save();
+
+    await Transaction.create({
+      user_id: user._id,
+      stock_ticker: "REWARD.MF",
+      type: "BUY",
+      quantity: 1,
+      price: 1000,
+    });
+
+    res.json({ message: "₹1,000 learning reward credited!", balance: user.balance });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

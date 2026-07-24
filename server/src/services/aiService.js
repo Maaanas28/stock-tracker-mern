@@ -53,5 +53,45 @@ export const chatWithAssistant = async (userMessage, context) => {
       },
     ],
   });
-  return completion.choices[0].message.content;
+  const reply = completion.choices[0].message.content;
+  return reply;
+};
+
+export const getFinancialCoachReport = async (coachData) => {
+  const groq = getClient();
+  const completion = await groq.chat.completions.create({
+    model: MODEL,
+    max_tokens: 600,
+    messages: [
+      {
+        role: "user",
+        content: `You are an expert investing coach on a learning platform like Groww. Review the user's trading profile and portfolio to provide structured, encouraging feedback.
+Return a JSON object with the following fields:
+- "grade": A letter grade (A+, A, B, C, D, or F) representing their diversification and discipline.
+- "summary": A 2-sentence summary of their current progress.
+- "strengths": Array of 2 strings highlighting positive trading behaviors.
+- "improvements": Array of 2 strings highlighting areas to grow (e.g. overconcentration, not using mutual funds/SIPs, over-leveraging in intraday).
+- "recommendation": A short educational action plan.
+
+Ensure the response is STRICTLY valid JSON, with NO surrounding text, markdown formatting, or triple backticks.
+
+Profile Data: ${JSON.stringify(coachData)}`,
+      },
+    ],
+  });
+  try {
+    let content = completion.choices[0].message.content.trim();
+    if (content.startsWith("```")) {
+      content = content.replace(/^```json\s*/, "").replace(/```$/, "").trim();
+    }
+    return JSON.parse(content);
+  } catch (err) {
+    return {
+      grade: "B",
+      summary: "You are making steady progress with simulated trading. Keep exploring the platform to build solid investing habits.",
+      strengths: ["Actively trading stocks to learn the market dynamics.", "Using virtual cash to practice without real risk."],
+      improvements: ["Consider diversifying into Mutual Funds.", "Keep learning through guides in the Academy."],
+      recommendation: "Browse our guides on Mutual Funds and try creating your first SIP to reduce stock-specific volatility.",
+    };
+  }
 };

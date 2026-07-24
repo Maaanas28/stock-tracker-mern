@@ -2,9 +2,9 @@
 
 # 📈 StockTracker
 
-### A real-time paper trading simulator built on the MERN stack
+### A full-stack Indian stock market paper trading simulator
 
-**Live markets · AI-powered insights · Candlestick charts · Limit orders · Leaderboard**
+**Real-time prices · Intraday MIS · Mutual Funds SIP · IPO Applications · AI Coach · Learning Hub**
 
 [![MongoDB](https://img.shields.io/badge/MongoDB-4EA94B?style=for-the-badge&logo=mongodb&logoColor=white)](https://mongodb.com)
 [![Express](https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com)
@@ -18,63 +18,101 @@
 
 ## 🧠 What is StockTracker?
 
-StockTracker is a full-stack paper trading simulator focused on the **Nifty 50** Indian stock market. Users sign up, choose a broker, receive ₹10,000 in virtual funds, and practice buying and selling real stocks using live market data — with zero financial risk.
+StockTracker is a paper trading platform built specifically for the **Indian stock market (NSE/BSE)**. Sign up, choose a broker, get ₹10,000 in virtual funds, and practice every real-world investing strategy with zero financial risk.
 
-The platform is designed to feel like a real trading app: live-ticking prices, professional candlestick charts, a limit order system that auto-fills when prices hit your target, AI-generated portfolio insights, and a competitive leaderboard.
+It's not just a stock picker — it's a complete practice environment:
+- **Delivery trading** (CNC) with candlestick charts and limit orders
+- **Intraday trading** (MIS) with 5× leverage and auto square-off
+- **Mutual fund SIPs** — browse funds, invest lump sum or start a monthly SIP
+- **IPO applications** — apply for upcoming IPOs at their issue price
+- **Investing Academy** — in-depth guides on every instrument, interactive quizzes, and virtual cash rewards
+- **AI Investing Coach** — Groq-powered Llama 3.3 analysing your portfolio and answering questions in plain English
 
-> Built as a serious portfolio project to demonstrate full-stack engineering across real-time systems, AI integration, financial data pipelines, and modern UI/UX.
+> Market hours are fully enforced: trading is blocked and prices freeze outside **09:15–15:30 IST, Monday–Friday**.
 
 ---
 
-## ✨ Features
+## ✨ Feature Overview
 
 ### 🔴 Live & Real-Time
-- **WebSocket price streaming** via Socket.IO — prices update every 5 seconds across all pages simultaneously without any page refresh
-- **Live P&L** — portfolio value and profit/loss recalculate in real time as prices tick
-- **Price alerts** — set a target price above or below current; browser notification fires the moment it's hit
-- **Limit order auto-fill** — pending limit orders are checked against every price tick and filled automatically
+- **WebSocket price streaming** — Socket.IO ticks every 5 seconds during market hours
+- **Market hours enforcement** — prices freeze outside 09:15–15:30 IST Mon–Fri; a banner and "Closed" badge appear in the UI
+- **Live P&L** — portfolio value and unrealised gains update in real time
+- **Price alerts** — set above/below targets; browser notification fires when triggered
+- **Limit order auto-fill** — pending orders checked on every tick, filled atomically
 
-### 📊 Trading
-- **Market orders** — instant buy/sell at current live price
-- **Limit orders** — place an order at a specific price, auto-filled by the price streamer
-- **Atomic transactions** — balance deduction, portfolio update, and transaction log happen together; partial failures roll back
-- **Sell validation** — can't sell more shares than you hold; quantity is checked server-side
+### 📊 Delivery Trading (CNC)
+- **Market orders** — instant buy/sell at live price
+- **Limit orders** — place at a target price; auto-filled by the streamer when price is hit
+- **Atomic transactions** — balance, portfolio, and transaction log update together; failures roll back
+- **Sell validation** — can't sell more shares than you hold; server-side checked
 - **Add funds** — top up your virtual wallet at any time
 
+### ⚡ Intraday Trading (MIS)
+- **5× leverage** — control ₹5,000 of stock with just ₹1,000 margin
+- **Long & Short positions** — profit on both rising and falling markets
+- **Square-off** — close individual positions or square off all at once
+- **MIS hours enforced** — new intraday positions blocked after 15:15 IST (real MIS cutoff); auto-close reminder at market end
+- **Real-time P&L** — intraday P&L displayed live against entry price
+
+### 🏦 Mutual Funds
+- **Fund browser** — categorised by type (Equity, Debt, Hybrid, ELSS, Index)
+- **Lump sum investment** — invest any amount at current NAV
+- **SIP plans** — set up monthly systematic investment plans
+- **Holdings tracker** — view current NAV, units held, current value, and unrealised gain
+
+### 🚀 IPO Applications
+- **Upcoming IPOs** — list of active IPOs with issue price, GMP, lot size, and timeline
+- **Apply for IPO** — apply at issue price; allotment simulated; shares credited on listing
+- **Listing gain simulation** — see how your IPO performs at listing
+
 ### 📈 Charts & Data
-- **Candlestick charts** using TradingView's `lightweight-charts` library — OHLC data from Yahoo Finance
-- **Timeframe tabs** — 1D, 1W, 1M, 3M, 1Y with correct interval mapping
-- **Line chart mode** — toggle between candlestick and area chart per preference
-- **Mini sparklines** on every stock row in the Markets page
-- **Portfolio performance AreaChart** — 7-day wealth history from hourly snapshots
-- **Allocation pie chart** — donut chart showing % split across holdings
+- **Candlestick charts** — TradingView `lightweight-charts` library with OHLC from Yahoo Finance
+- **Timeframe tabs** — 1D, 1W, 1M, 3M, 1Y
+- **Line chart toggle** — switch between candlestick and area view
+- **Mini sparklines** — 7-day trend on every stock row in the Markets page
+- **Portfolio AreaChart** — 7-day wealth history from hourly snapshots
+- **Allocation donut chart** — % split across all holdings
 
 ### 🤖 AI Features (Groq — Llama 3.3 70B)
-- **Portfolio insights** — AI reads your holdings and generates a plain-English analysis: diversification assessment, risk concentration, and one actionable observation
-- **Stock analysis** — on any stock details page, AI summarizes the financials (PE ratio, EPS growth, revenue trend) in plain English for a beginner investor
-- **AI chat widget** — floating bottom-right chat assistant; context-aware (knows what page you're on and what stock you're viewing); answers questions about trading concepts, the app, and your portfolio
+- **Portfolio Insights** — reads holdings, generates diversification analysis, risk concentration assessment, and one clear next action
+- **Stock Analysis** — summarises PE ratio, EPS growth, revenue trend in plain English
+- **AI Chat Widget** — floating assistant; context-aware (knows your page and holdings); answers questions about trading, your portfolio, and Indian markets
+- All AI output is explicitly educational — no specific buy/sell recommendations
+
+### 🎓 Investing Academy (Learning Hub)
+Six full in-depth guides, each with expandable sections:
+1. **Delivery / Cash Trading** — fundamentals, P&L calculation, fundamental analysis
+2. **Intraday Trading** — MIS mechanics, candlestick patterns, risk management
+3. **Short Selling** — mechanics, short squeezes, hedging
+4. **Mutual Funds & SIP** — NAV, fund types, SIP compounding, ELSS tax saving
+5. **ETFs** — difference from mutual funds, index ETFs, Nifty BeES
+6. **IPOs & Listings** — GMP, lot sizes, allotment process, ASBA
+
+Each guide links out to external resources (NSE, BSE, Zerodha Varsity, AMFI, SEBI, Chittorgarh, IPOWatch) and ends with an interactive quiz — score 100% to earn ₹1,000 virtual cash.
 
 ### 🏆 Social & Gamification
-- **Leaderboard** — ranks all users by total portfolio value (cash + stock holdings); top 3 get gold/silver/bronze styling; your own row is highlighted; 60-second server-side cache for performance
-- **Watchlist** — star any stock to track it without buying; live prices update on the watchlist page
+- **Leaderboard** — all users ranked by total portfolio value; top 3 get podium styling; your row highlighted; 60s server cache
+- **Watchlist** — star stocks; live prices on the watchlist page
+- **Quiz rewards** — earn virtual cash for completing learning modules
 
 ### 🔐 Auth & Accounts
-- **JWT authentication** — stateless, token stored in localStorage, sent as Bearer header on every protected request
-- **Broker selection** — choose from Zerodha, Groww, or Upstox on signup; broker user count increments
-- **Profile page** — initials avatar, account stats, change password
-- **Forgot password** — token-based self-service reset flow
+- **JWT auth** — stateless; token in localStorage; Bearer header on every protected route
+- **Broker selection** — choose Zerodha, Groww, or Upstox on signup
+- **Profile page** — avatar, account stats, change password
+- **Forgot password** — token-based self-service reset
 - **Admin dashboard** — manage users, stocks, brokers; trigger manual price refresh
 
 ### 🎨 UI/UX
-- **Dark glassmorphism design** — `rgba` backgrounds, `backdrop-filter: blur`, subtle border glows, neon green accents
-- **3D rotating globe** on landing page built with Three.js via `@react-three/fiber` and `@react-three/drei`
-- **Animated stock ticker tape** scrolling live Nifty 50 prices across the hero section
-- **Command palette** — `Cmd+K` / `Ctrl+K` opens a keyboard-driven search across all stocks and pages
-- **Skeleton loaders** — shimmer placeholders on every page while data loads
+- **Dark glassmorphism design** — `rgba` backgrounds, `backdrop-filter: blur`, neon green accents
+- **Market closed banner** — amber sticky bar appears below navbar outside trading hours
+- **3D rotating globe** — Three.js / `@react-three/fiber` on the landing page
+- **Animated ticker tape** — scrolling live Nifty 50 prices across the hero
+- **Command palette** — `Cmd+K` / `Ctrl+K` keyboard-driven search across all stocks and pages
+- **Skeleton loaders** — shimmer placeholders while data loads
 - **Framer Motion page transitions** — smooth fade + slide between routes
 - **Dark/light theme toggle** — persists in localStorage
-- **Shareable portfolio card** — generates and downloads a PNG of your portfolio stats using `html2canvas`
-- **Responsive** — works on mobile and tablet
+- **Shareable portfolio card** — generates and downloads a PNG using `html2canvas`
 
 ---
 
@@ -82,56 +120,82 @@ The platform is designed to feel like a real trading app: live-ticking prices, p
 
 ```
 stock-tracker-mern/
-├── server/                        # Node.js + Express backend
+├── server/                          # Node.js + Express backend
 │   └── src/
-│       ├── index.js               # Express app + Socket.IO server
-│       ├── config/db.js           # MongoDB connection
-│       ├── middleware/auth.js     # JWT protect + adminOnly middleware
-│       ├── models/                # Mongoose schemas
+│       ├── index.js                 # Express app + Socket.IO server
+│       ├── config/db.js             # MongoDB connection
+│       ├── middleware/auth.js       # JWT protect + adminOnly middleware
+│       ├── models/
 │       │   ├── User.js
 │       │   ├── Stock.js
 │       │   ├── Broker.js
 │       │   ├── Portfolio.js
 │       │   ├── PortfolioHistory.js
 │       │   ├── Transaction.js
-│       │   ├── Order.js           # Limit orders
-│       │   ├── Alert.js           # Price alerts
+│       │   ├── Order.js             # Limit orders
+│       │   ├── Alert.js             # Price alerts
 │       │   ├── Watchlist.js
 │       │   ├── Financial.js
-│       │   └── MarketAnalysis.js
-│       ├── routes/                # Express routers
-│       ├── controllers/           # Business logic
+│       │   ├── MarketAnalysis.js
+│       │   ├── IntradayPosition.js  # MIS positions
+│       │   ├── MutualFund.js        # Fund catalogue
+│       │   ├── MFHolding.js         # User's MF holdings
+│       │   ├── SIPPlan.js           # Monthly SIP plans
+│       │   └── IPO.js               # IPO listings + applications
+│       ├── controllers/
+│       │   ├── transactionsController.js   # Delivery buy/sell
+│       │   ├── intradayController.js       # MIS trade/square-off
+│       │   ├── mutualFundsController.js    # MF invest/SIP
+│       │   ├── iposController.js           # IPO apply/allot
+│       │   ├── ordersController.js         # Limit orders
+│       │   ├── stocksController.js
+│       │   ├── portfolioController.js
+│       │   ├── aiController.js
+│       │   ├── alertController.js
+│       │   ├── watchlistController.js
+│       │   ├── authController.js
+│       │   ├── brokerController.js
+│       │   ├── adminController.js
+│       │   └── priceController.js
 │       ├── services/
-│       │   ├── yfinanceService.js # Yahoo Finance API wrapper
-│       │   ├── priceStreamer.js   # WebSocket price broadcast loop
-│       │   └── aiService.js       # Groq API wrapper
+│       │   ├── yfinanceService.js   # Yahoo Finance API wrapper
+│       │   ├── priceStreamer.js     # WebSocket price broadcast (market hours aware)
+│       │   └── aiService.js         # Groq API wrapper
+│       ├── utils/
+│       │   ├── marketHours.js       # isMarketOpen(), isIntradayOpen() — IST aware
+│       │   └── dbUtils.js           # Atomic transaction helper
 │       └── jobs/
-│           └── updatePrices.js    # Hourly cron price sync
+│           └── updatePrices.js      # Hourly cron (market hours gated)
 │
-└── client/                        # React + Vite frontend
+└── client/                          # React 18 + Vite frontend
     └── src/
-        ├── App.jsx                # Routes + providers
+        ├── App.jsx                  # Routes + providers + MarketClosedBanner
         ├── context/
-        │   ├── AuthContext.jsx    # JWT auth state
-        │   ├── SocketContext.jsx  # Live price map via WebSocket
-        │   ├── ThemeContext.jsx   # Dark/light toggle
-        │   └── ToastContext.jsx   # Global toast notifications
+        │   ├── AuthContext.jsx      # JWT auth state
+        │   ├── SocketContext.jsx    # Live price map + market status via WebSocket
+        │   ├── ThemeContext.jsx     # Dark/light toggle
+        │   └── ToastContext.jsx     # Global toast notifications
         ├── pages/
-        │   ├── Landing.jsx        # Public landing page (3D globe)
-        │   ├── AuthPage.jsx       # Split-panel login/signup
-        │   ├── Dashboard.jsx      # Portfolio overview + AI insights
-        │   ├── BuyStocks.jsx      # Markets page
-        │   ├── StockDetails.jsx   # Candlestick chart + AI analysis
-        │   ├── Portfolio.jsx      # Holdings + pie chart
+        │   ├── Landing.jsx          # Public landing page (3D globe + feature cards)
+        │   ├── AuthPage.jsx         # Split-panel login/signup
+        │   ├── Dashboard.jsx        # Portfolio overview + AI insights
+        │   ├── BuyStocks.jsx        # Markets page (delivery)
+        │   ├── StockDetails.jsx     # Candlestick chart + AI analysis
+        │   ├── Portfolio.jsx        # Holdings + pie chart
+        │   ├── IntradayTrading.jsx  # MIS positions + leverage trading
+        │   ├── MutualFunds.jsx      # Fund browser + SIP management
+        │   ├── IPOs.jsx             # IPO listings + apply
+        │   ├── LearningHub.jsx      # 6 guides + quizzes + rewards
         │   ├── TransactionHistory.jsx
-        │   ├── Orders.jsx         # Limit orders
+        │   ├── Orders.jsx           # Limit orders
         │   ├── Watchlist.jsx
         │   ├── Leaderboard.jsx
         │   ├── Profile.jsx
         │   └── AdminDashboard.jsx
         └── components/
-            ├── GlobeScene.jsx     # Three.js globe
-            ├── TickerTape.jsx     # Scrolling stock ticker
+            ├── Navbar.jsx           # Sticky nav with More dropdown + market status badge
+            ├── GlobeScene.jsx       # Three.js globe
+            ├── TickerTape.jsx       # Scrolling stock ticker
             ├── CandlestickChart.jsx
             ├── TradeModal.jsx
             ├── CommandPalette.jsx
@@ -147,114 +211,138 @@ stock-tracker-mern/
 ### Auth — `/api/auth`
 | Method | Route | Description |
 |--------|-------|-------------|
-| POST | `/signup` | Register user, select broker, set starting balance |
+| POST | `/signup` | Register, select broker, receive ₹10,000 |
 | POST | `/login` | Authenticate, return JWT |
 | POST | `/logout` | Stateless logout |
-| GET | `/me` | Get current user profile (protected) |
+| GET | `/me` | Current user profile (protected) |
 | POST | `/change-password` | Change password (protected) |
 | POST | `/forgot-password` | Generate reset token |
-| POST | `/reset-password` | Reset password using token |
+| POST | `/reset-password` | Reset via token |
 
-### Portfolio — `/api/portfolio`
+### Transactions — `/api/transactions` *(market hours enforced)*
 | Method | Route | Description |
 |--------|-------|-------------|
-| GET | `/` | Holdings with live P&L (protected) |
-| GET | `/allocation` | % allocation per stock (protected) |
-| GET | `/history` | Portfolio value snapshots (protected) |
-| POST | `/add-funds` | Top up virtual balance (protected) |
+| POST | `/buy` | Delivery buy — market hours only |
+| POST | `/sell` | Delivery sell — market hours only |
+| GET | `/history` | Transaction log |
+
+### Intraday — `/api/intraday` *(09:15–15:15 IST enforced)*
+| Method | Route | Description |
+|--------|-------|-------------|
+| POST | `/trade` | Open/close LONG or SHORT position with 5× leverage |
+| GET | `/positions` | Active MIS positions |
+| POST | `/square-off-all` | Close all intraday positions |
+
+### Mutual Funds — `/api/mutual-funds`
+| Method | Route | Description |
+|--------|-------|-------------|
+| GET | `/` | All funds catalogue |
+| GET | `/holdings` | User's current MF holdings |
+| POST | `/invest` | Lump sum purchase |
+| POST | `/sip` | Start a monthly SIP |
+| GET | `/sips` | User's active SIP plans |
+| DELETE | `/sip/:id` | Cancel SIP |
+
+### IPOs — `/api/ipos`
+| Method | Route | Description |
+|--------|-------|-------------|
+| GET | `/` | All upcoming / active IPOs |
+| POST | `/apply` | Apply for an IPO |
+| GET | `/my-applications` | User's IPO application history |
 
 ### Stocks — `/api/stocks`
 | Method | Route | Description |
 |--------|-------|-------------|
 | GET | `/` | All stocks |
-| GET | `/:ticker` | Stock details + OHLC + financials + AI |
+| GET | `/:ticker` | Stock details + OHLC + financials |
 | GET | `/high` | Stocks near 52-week high |
 | GET | `/low` | Stocks near 52-week low |
 | GET | `/top-movers` | 7-day % change sorted |
 | GET | `/highest-eps` | Highest EPS growth |
 | POST | `/filter` | Filter by PE / EPS range |
 
-### Transactions — `/api/transactions`
-| Method | Route | Description |
-|--------|-------|-------------|
-| POST | `/buy` | Market buy — deduct balance, update portfolio |
-| POST | `/sell` | Market sell — credit balance, reduce portfolio |
-| GET | `/history` | Transaction log (protected) |
-
 ### Orders — `/api/orders`
 | Method | Route | Description |
 |--------|-------|-------------|
 | POST | `/limit` | Place limit order, reserve funds |
-| DELETE | `/:id` | Cancel order, refund BUY reservation |
+| DELETE | `/:id` | Cancel order, refund reservation |
 | GET | `/pending` | Active pending orders |
 | GET | `/history` | All orders |
 
-### Alerts — `/api/alerts`
+### Portfolio — `/api/portfolio`
 | Method | Route | Description |
 |--------|-------|-------------|
-| POST | `/` | Create price alert |
-| GET | `/` | List user alerts |
-| DELETE | `/:id` | Delete alert |
+| GET | `/` | Holdings with live P&L |
+| GET | `/allocation` | % allocation per stock |
+| GET | `/history` | Value snapshots (for chart) |
+| POST | `/add-funds` | Top up virtual balance |
+| POST | `/quiz-reward` | Credit virtual cash for completed quiz |
 
 ### AI — `/api/ai`
 | Method | Route | Description |
 |--------|-------|-------------|
 | GET | `/portfolio-insights` | AI analysis of holdings |
 | POST | `/stock-analysis` | AI summary of stock financials |
-| POST | `/chat` | Chat assistant with page context |
+| POST | `/chat` | Context-aware chat assistant |
 
 ### Others
 | Method | Route | Description |
 |--------|-------|-------------|
-| GET | `/api/brokers` | List brokers (for signup dropdown) |
-| GET | `/api/leaderboard` | Top 20 traders by portfolio value |
+| GET | `/api/brokers` | Broker list (public — for signup) |
+| GET | `/api/leaderboard` | Top 20 traders (60s cache) |
 | GET/POST/DELETE | `/api/watchlist/:ticker` | Manage watchlist |
+| POST | `/api/alerts` | Create price alert |
 | POST | `/api/admin/update-prices` | Manual price refresh (admin) |
 
 ---
 
 ## ⚙️ How It Works — Key Technical Details
 
+### Market Hours Enforcement
+`server/src/utils/marketHours.js` computes IST time using a UTC+5:30 offset (no timezone library needed). It exports:
+- `isMarketOpen()` — true Mon–Fri 09:15–15:30 IST
+- `isIntradayOpen()` — true Mon–Fri 09:15–15:15 IST (MIS cutoff)
+- `marketStatusMessage()` — human-readable status string
+
+The price streamer checks `isMarketOpen()` on every tick:
+- **Market open** → fetch Yahoo Finance or simulate ±0.4% drift, update DB, emit `priceUpdate`
+- **Market closed** → broadcast last known frozen prices, skip simulation and limit order processing
+
+Both delivery and intraday controllers return `HTTP 400` with a plain-English message when called outside hours. The frontend receives a `marketStatus` socket event and shows an amber banner + "Closed" badge in the navbar.
+
 ### WebSocket Price Streaming
-The server runs a `setInterval` loop every 5 seconds. On each tick:
-1. Fetches live quotes for all Nifty 50 tickers in a single batch call to `yahoo-finance2`
-2. Updates each Stock document in MongoDB
-3. Emits `priceUpdate` events via Socket.IO to all connected clients
-4. Checks all pending limit orders — fills any where the condition is met
-5. Checks all active price alerts — triggers any where the condition is met
+The server runs `setInterval` every 5 seconds during market hours:
+1. Fetches live quotes via `yahoo-finance2`
+2. Updates Stock documents in MongoDB
+3. Emits `priceUpdate` to all connected clients
+4. Checks pending limit orders — fills any where condition is met
+5. Checks price alerts — triggers any that have been hit
 
-If Yahoo Finance returns a 429 rate-limit error, the streamer falls back to a ±0.4% random walk on the last known price so prices keep ticking during the demo.
-
-On the client, `SocketContext` maintains a `prices` map keyed by ticker. Every component that displays a price reads from this map instead of re-fetching from the API, so the entire UI stays in sync.
+If Yahoo Finance returns 429, the streamer falls back to a ±0.4% random walk simulation so the demo always looks live.
 
 ### Atomic Buy/Sell
-The transaction controller uses a utility (`dbUtils.js`) that attempts MongoDB sessions (ACID transactions) when a replica set is available, and falls back to sequential `await` saves on standalone MongoDB. Either way:
-1. Validate balance (buy) or holdings (sell)
-2. Deduct/credit user balance
-3. Upsert portfolio entry, recalculate average price on buy
-4. Insert transaction record
-5. If any step fails, reverse completed steps
+Uses `runInTransaction()` — tries MongoDB sessions (ACID) when a replica set is available, falls back to sequential `await` saves on standalone MongoDB. Either way: validate → deduct/credit balance → upsert portfolio → insert transaction record → all or nothing.
+
+### Intraday with Leverage
+MIS positions use 5× leverage: buying ₹5,000 of stock requires only ₹1,000 margin. P&L is computed as `(currentPrice - entryPrice) × quantity` for LONG or `(entryPrice - currentPrice) × quantity` for SHORT. On square-off the margin is refunded plus/minus the P&L.
 
 ### Limit Order Auto-Fill
-When the price streamer updates a stock price, it queries `Order.find({ stock_ticker, status: "PENDING" })`. For each pending order, it checks:
-- BUY limit: `currentPrice <= limitPrice` → fill
-- SELL limit: `currentPrice >= limitPrice` → fill
+Every price tick: `Order.find({ stock_ticker, status: "PENDING" })`. For each:
+- BUY: fill if `price ≤ limitPrice`
+- SELL: fill if `price ≥ limitPrice`
 
-On fill: updates portfolio, credits/debits balance, marks order as `FILLED`, emits `orderFilled` socket event to the user's private room. Users join their own room on connect via `socket.emit("joinRoom", userId)`.
+On fill: portfolio + balance updated atomically, order marked `FILLED`, `orderFilled` socket event emitted to user's private room.
 
 ### AI Integration
-All AI calls go through `aiService.js` which wraps the Groq SDK. The model is `llama-3.3-70b-versatile`. Three prompt types:
-- **Portfolio insights**: sends holdings array with quantities and current prices; asks for diversification analysis
-- **Stock analysis**: sends yearly/quarterly financials + market analysis data; asks for plain-English summary
-- **Chat**: sends the user's message + current page context; responds conversationally
+All calls through `aiService.js` wrapping the Groq SDK (model: `llama-3.3-70b-versatile`):
+- **Portfolio insights**: sends holdings with current prices → diversification + risk + one action
+- **Stock analysis**: sends financials + market analysis → plain-English summary
+- **Chat**: message + page context → conversational response
 
-All prompts explicitly instruct the model not to give specific buy/sell financial advice — framed as educational observations only.
+All prompts explicitly state the output is educational only, not financial advice.
 
 ### Portfolio History
-The hourly cron job (`node-cron`) runs after price updates. For every user, it computes `cash_balance + sum(holding.quantity * current_price)` and writes a `PortfolioHistory` document. The Dashboard AreaChart fetches the last 30 snapshots and plots total value over time.
-
-### Leaderboard
-On each `GET /api/leaderboard` request, the server computes total portfolio value for every user (same formula as portfolio history), sorts descending, returns top 20 with rank, display name (first name only), total value, and percentage gain vs the ₹10,000 starting balance. A 60-second in-memory cache (`let cache = null; let cacheTime = 0`) prevents recomputing on every request.
+Hourly cron (market-hours-gated) computes `cash + Σ(holding.qty × price)` for every user and writes a `PortfolioHistory` document. The Dashboard AreaChart plots the last 30 snapshots.
 
 ---
 
@@ -263,32 +351,30 @@ On each `GET /api/leaderboard` request, the server computes total portfolio valu
 ### Prerequisites
 - Node.js 18+
 - MongoDB (local or Atlas)
-- Groq API key (free at [console.groq.com](https://console.groq.com))
+- Groq API key — free at [console.groq.com](https://console.groq.com)
 
-### 1. Clone the repository
+### 1. Clone
+
 ```bash
 git clone https://github.com/Maaanas28/stock-tracker-mern.git
 cd stock-tracker-mern
 ```
 
 ### 2. Install dependencies
-```bash
-# Server
-cd server
-npm install
 
-# Client
-cd ../client
-npm install
+```bash
+cd server && npm install
+cd ../client && npm install
 ```
 
-### 3. Configure environment variables
+### 3. Configure environment
+
 ```bash
 cd server
 cp .env.example .env
 ```
 
-Edit `server/.env`:
+`server/.env`:
 ```env
 PORT=5000
 MONGODB_URI=mongodb://localhost:27017/stock-tracker
@@ -297,35 +383,35 @@ GROQ_API_KEY=your_groq_api_key_here
 STARTING_BALANCE=10000
 ```
 
-> **MongoDB Atlas (recommended):** Replace `MONGODB_URI` with your Atlas connection string. Atlas supports replica sets by default, enabling full ACID transactions.
-
-> **Local MongoDB:** Start with `mongod --replSet rs0` and run `rs.initiate()` in mongosh for replica set support. Standalone MongoDB also works — the app falls back to sequential operations automatically.
+> **MongoDB Atlas (recommended):** Replace `MONGODB_URI` with your Atlas connection string. Atlas replica sets enable full ACID transactions.
+>
+> **Local MongoDB:** Run `mongod --replSet rs0` and `rs.initiate()` in mongosh for replica set support. Standalone also works — app falls back automatically.
 
 ### 4. Seed the database
+
 ```bash
 cd server
 node scripts/seed.js
 ```
-This creates 3 brokers (Zerodha, Groww, Upstox) and seeds the Nifty 50 stock list.
 
-### 5. Run the application
+Creates 3 brokers, seeds Nifty 50 stock list, and populates IPO and mutual fund catalogues.
+
+### 5. Run
 
 Terminal 1 — Backend:
 ```bash
-cd server
-npm run dev
+cd server && npm run dev
+# → http://localhost:5000
 ```
-Server starts at `http://localhost:5000`
 
 Terminal 2 — Frontend:
 ```bash
-cd client
-npm run dev
+cd client && npm run dev
+# → http://localhost:5173
 ```
-Client starts at `http://localhost:5173`
 
-### 6. Create an admin account
-Sign up normally through the app, then run:
+### 6. Make yourself admin (optional)
+
 ```bash
 mongosh
 use stock-tracker
@@ -339,8 +425,8 @@ db.users.updateOne({ email: "your@email.com" }, { $set: { is_admin: true } })
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `MONGODB_URI` | ✅ | MongoDB connection string |
-| `JWT_SECRET` | ✅ | Secret for signing JWT tokens — use a long random string |
-| `GROQ_API_KEY` | ✅ | Groq API key for AI features ([console.groq.com](https://console.groq.com)) |
+| `JWT_SECRET` | ✅ | Long random string for JWT signing |
+| `GROQ_API_KEY` | ✅ | Groq API key — [console.groq.com](https://console.groq.com) |
 | `PORT` | Optional | Server port (default: 5000) |
 | `STARTING_BALANCE` | Optional | Virtual starting funds in ₹ (default: 10000) |
 
@@ -373,56 +459,45 @@ db.users.updateOne({ email: "your@email.com" }, { $set: { is_admin: true } })
 | html2canvas | Portfolio card PNG export |
 | axios | HTTP client with JWT interceptor |
 | lucide-react | Icon library |
-| date-fns | Timestamp formatting |
 
 ---
 
 ## 🧩 Design Decisions & Trade-offs
 
 **Why no Redux?**
-The app uses React Context for auth, socket prices, theme, and toasts. For this scale, Context avoids the boilerplate of Redux while keeping state accessible globally. The `SocketContext` price map is the most performance-sensitive piece — it updates every 5 seconds and re-renders price displays across the app.
+React Context handles auth, socket prices, theme, and toasts cleanly at this scale. The `SocketContext` price map updates every 5 seconds — Context is fast enough for this pattern with memoised selectors.
+
+**Why enforce market hours in the backend instead of just the frontend?**
+Frontend checks are trivially bypassable (e.g. direct API calls with a JWT). The market hours guard in each controller means the rule is truly enforced regardless of how the API is called.
 
 **Why Groq instead of OpenAI?**
-Groq's free tier provides fast inference for Llama 3.3 70B with no upfront cost, making it ideal for a portfolio project. The integration is OpenAI-compatible, so swapping to OpenAI or another provider is a one-line model string change.
+Groq's free tier provides fast inference for Llama 3.3 70B at no cost — ideal for a portfolio project. The integration is OpenAI-compatible; swapping providers is a one-line change.
 
 **Why yahoo-finance2 instead of a paid data API?**
-For a paper trading simulator, unofficial Yahoo Finance data is accurate enough and free. The rate-limit fallback (random walk simulation) ensures the demo always works even when Yahoo throttles requests — important for live demos and interviews.
+For paper trading, unofficial Yahoo Finance data is accurate enough and free. The ±0.4% random walk fallback ensures the demo always works even when Yahoo rate-limits requests.
 
-**Why not MongoDB Atlas Search / aggregation pipeline for the leaderboard?**
-The leaderboard computation (join users → portfolios → stocks) is done in application code with a 60-second cache. For the current scale this is simpler to understand and maintain. A production version would use an aggregation pipeline or a materialized view.
-
-**Why sequential operations instead of MongoDB transactions?**
-MongoDB ACID transactions require a replica set. To make the app work on any MongoDB setup (including local standalone), the buy/sell controller uses a `runInTransaction` utility that tries sessions first and falls back to sequential saves. The risk of partial failure on standalone is low given the simple two-document update pattern.
+**Why application-code leaderboard instead of an aggregation pipeline?**
+The join (users → portfolios → stocks) is simple enough to do in JS with a 60-second cache. A production version would use a MongoDB aggregation pipeline or a materialised view.
 
 ---
 
-## 📸 Screenshots
+## 🗺️ What's Left / Possible Next Steps
 
-| Page | Preview |
-|------|---------|
-| **Landing page** | ![Landing page](screenshots/landing.png) |
-| **Auth page** | ![Auth page](screenshots/auth.png) |
-| **Dashboard** | ![Dashboard](screenshots/dashboard.png) |
-| **Markets page** | ![Markets page](screenshots/markets.png) |
-| **Stock details** | ![Stock details](screenshots/stock-details.png) |
-| **Portfolio** | ![Portfolio](screenshots/portfolio.png) |
-| **Leaderboard** | ![Leaderboard](screenshots/leaderboard.png) |
+These features are **not yet implemented** and represent natural next steps:
 
----
-
-## 🗺️ Roadmap
-
-- [ ] Deploy to Railway (backend) + Vercel (frontend)
-- [ ] Email notifications for price alerts
-- [ ] Options trading simulation
-- [ ] Mobile app (React Native)
-- [ ] Export transaction history as CSV
+- [ ] **Deploy** — Railway (backend) + Vercel (frontend) + MongoDB Atlas
+- [ ] **Real SIP execution** — a monthly cron that actually executes pending SIP plans at NAV
+- [ ] **IPO allotment lottery** — simulate real subscription-based allotment (oversubscribed → partial/no allotment)
+- [ ] **Email notifications** — alerts, SIP confirmations, order fills via SMTP / Resend
+- [ ] **Options trading** — CE/PE contracts simulation
+- [ ] **CSV export** — download transaction history
+- [ ] **Mobile app** — React Native with the same backend
 
 ---
 
 ## 📄 License
 
-MIT License — feel free to fork and build on this.
+MIT — fork and build freely.
 
 ---
 

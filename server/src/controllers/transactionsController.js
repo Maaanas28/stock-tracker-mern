@@ -5,6 +5,7 @@ import Transaction from "../models/Transaction.js";
 import User from "../models/User.js";
 import PortfolioHistory from "../models/PortfolioHistory.js";
 import { runInTransaction } from "../utils/dbUtils.js";
+import { isMarketOpen, marketStatusMessage } from "../utils/marketHours.js";
 
 const updatePortfolioHistory = async (userId, session) => {
   const user = await User.findById(userId).session(session);
@@ -47,6 +48,12 @@ export const buyStock = async (req, res) => {
 
   if (!ticker || !quantity || quantity <= 0) {
     return res.status(400).json({ message: "Invalid ticker or quantity" });
+  }
+
+  if (!isMarketOpen()) {
+    return res.status(400).json({
+      message: `❌ Market is closed. ${marketStatusMessage()} Delivery orders can only be placed between 09:15 and 15:30 IST, Monday to Friday.`,
+    });
   }
 
   try {
@@ -115,6 +122,12 @@ export const sellStock = async (req, res) => {
 
   if (!ticker || !quantity || quantity <= 0) {
     return res.status(400).json({ message: "Invalid ticker or quantity" });
+  }
+
+  if (!isMarketOpen()) {
+    return res.status(400).json({
+      message: `❌ Market is closed. ${marketStatusMessage()} Delivery sells can only be placed between 09:15 and 15:30 IST, Monday to Friday.`,
+    });
   }
 
   try {

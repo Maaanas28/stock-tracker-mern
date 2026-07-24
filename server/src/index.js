@@ -18,6 +18,9 @@ import aiRoutes from "./routes/ai.js";
 import ordersRoutes from "./routes/orders.js";
 import leaderboardRoutes from "./routes/leaderboard.js";
 import alertsRoutes from "./routes/alerts.js";
+import intradayRoutes from "./routes/intraday.js";
+import mutualFundsRoutes from "./routes/mutualFunds.js";
+import ipoRoutes from "./routes/ipos.js";
 
 dotenv.config();
 
@@ -37,6 +40,9 @@ app.use("/api/ai", aiRoutes);
 app.use("/api/orders", ordersRoutes);
 app.use("/api/leaderboard", leaderboardRoutes);
 app.use("/api/alerts", alertsRoutes);
+app.use("/api/intraday", intradayRoutes);
+app.use("/api/mutual-funds", mutualFundsRoutes);
+app.use("/api/ipos", ipoRoutes);
 
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 

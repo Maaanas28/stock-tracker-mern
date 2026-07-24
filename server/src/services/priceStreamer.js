@@ -8,6 +8,7 @@ import PortfolioHistory from "../models/PortfolioHistory.js";
 import Alert from "../models/Alert.js";
 import { getQuote } from "./yfinanceService.js";
 import { runInTransaction } from "../utils/dbUtils.js";
+import { isMarketOpen, marketStatusMessage } from "../utils/marketHours.js";
 
 // Simulate a realistic intraday price drift when live data isn't available
 const simulateTick = (currentPrice) => {
@@ -16,12 +17,36 @@ const simulateTick = (currentPrice) => {
 };
 
 export const startPriceStreamer = (io) => {
-  let useSimulation = false; // flip to true after first Yahoo failure burst
+  let useSimulation = false;
 
   const tick = async () => {
     try {
+      const marketOpen = isMarketOpen();
+
+      // Always broadcast market status so clients can show banner
+      io.emit("marketStatus", {
+        open: marketOpen,
+        message: marketStatusMessage(),
+      });
+
       const stocks = await Stock.find();
       if (!stocks.length) return;
+
+      if (!marketOpen) {
+        // Market closed — broadcast frozen prices without changing them
+        for (const stock of stocks) {
+          io.emit("priceUpdate", {
+            ticker: stock.ticker,
+            price: stock.price,
+            high_52: stock.high_52,
+            low_52: stock.low_52,
+            changePercent: 0,
+            simulated: false,
+            marketClosed: true,
+          });
+        }
+        return; // Skip price update + limit order processing
+      }
 
       for (const stock of stocks) {
         let newPrice = stock.price;
